@@ -16,7 +16,7 @@ GAME_SIZE = (600, 700)
 fullscreen = False
 screen = pygame.display.set_mode(GAME_SIZE, pygame.RESIZABLE | pygame.SCALED)
 canvas = pygame.Surface(GAME_SIZE)
-pygame.display.set_caption("Pioneer Clicker")  # Text shown in the window's title bar
+pygame.display.set_caption("Pokemon Clicker")  # Text shown in the window's title bar
 font = pygame.font.Font(None, 48)              # Default font, size 48   # NEW
 clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
@@ -24,7 +24,8 @@ clock = pygame.time.Clock()                    # Controls how fast the loop runs
 # so we shrink it to 300 x 261 (same shape, just smaller).
 click_img = pygame.image.load("Zekrom2.png")                       # NEW
 click_img = pygame.transform.scale(click_img, (300, 300))  
-logo_img = pygame.image.load("Pokemon Black and White2.png")           # NEW
+logo_img = pygame.image.load("Pokemon Black and White2.png")  # NEW
+background_img = pygame.image.load("Lighting.jpg")  # NEW
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
@@ -72,13 +73,14 @@ while running:
     canvas.fill((0,0,0))             # Black. Colors are (Red, Green, Blue).
 
     # blit means "paste this image onto the screen at this position".
+    canvas.blit(background_img, (0, 0))  # NEW
     canvas.blit(click_img, click_rect)                   # NEW
 
     # font.render turns a string into a text image. Then we blit it onto the screen.
     # The True means "smooth the edges". (0, 0, 0) is black.
-    canvas.blit(font.render(f"Score: {score}", True, (255, 255, 255)), (200, 360))   # CHANGED
-    canvas.blit(font.render(f"PPC: {ppc}", True, (255, 255, 255)), (200, 410))       # NEW
-    canvas.blit(font.render(f"Upgrade: {cost}", True, (255, 255, 255)), (200, 460))   # NEW
+    canvas.blit(font.render(f"Score: {score}", True, (255, 255, 255)), (50, 360))   # CHANGED
+    canvas.blit(font.render(f"PPC: {ppc}", True, (255, 255, 255)), (50, 410))       # NEW
+    canvas.blit(font.render(f"Upgrade: {cost}", True, (255, 255, 255)), (50, 460))   # NEW
     if score >= cost:  # NEW
         canvas.blit(logo_img, logo_rect)
     # The Store logo is the upgrade button.
