@@ -12,21 +12,24 @@ import pygame
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 pygame.init()                                  # Start PyGame so we can use it
-screen = pygame.display.set_mode((600, 700))   # Create a 600 by 700 pixel window
+GAME_SIZE = (600, 700)
+fullscreen = False
+screen = pygame.display.set_mode(GAME_SIZE, pygame.RESIZABLE | pygame.SCALED)
+canvas = pygame.Surface(GAME_SIZE)
 pygame.display.set_caption("Pioneer Clicker")  # Text shown in the window's title bar
 font = pygame.font.Font(None, 48)              # Default font, size 48   # NEW
 clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
 # Load Pete's picture. The file is 535 x 466 pixels, too big for the window,
 # so we shrink it to 300 x 261 (same shape, just smaller).
-click_img = pygame.image.load("pete.png")                       # NEW
+click_img = pygame.image.load("Zekrom2.png")                       # NEW
 click_img = pygame.transform.scale(click_img, (300, 300))  
-logo_img = pygame.image.load("Store.png")           # NEW
+logo_img = pygame.image.load("Pokemon Black and White2.png")           # NEW
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(160, 80))    # NEW: Pete sits near the top
-logo_rect = logo_img.get_rect(topleft=(52, 540))     # NEW: logo sits below the text
+click_rect = click_img.get_rect(topleft=(160, 60))    # NEW: Pete sits near the top
+logo_rect = logo_img.get_rect(topleft=(160, 550))     # NEW: logo sits below the text
 
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned               # NEW
@@ -41,38 +44,49 @@ while running:
     # --- Handle events (clicks, keys, closing the window) ---
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            running = False    
+            running = False
                           # Player clicked the X to close the window
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_F11, pygame.K_ESCAPE):
+                fullscreen = not fullscreen
+                if fullscreen:
+                    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN | pygame.SCALED)
+                else:
+                    screen = pygame.display.set_mode(GAME_SIZE, pygame.RESIZABLE | pygame.SCALED)
         if event.type == pygame.MOUSEBUTTONDOWN:                    # NEW
+            mouse_pos = (event.pos[0] * GAME_SIZE[0] // screen.get_width(),
+                         event.pos[1] * GAME_SIZE[1] // screen.get_height())
             # Did the player click on Pete?
             # collidepoint checks if the mouse position is inside the rect.
-            if click_rect.collidepoint(event.pos):                  # NEW
+            if click_rect.collidepoint(mouse_pos):                  # NEW
                 score = score + ppc          # NEW: reward the player with ppc points
 
                # Did the player click on the logo AND have enough score to afford it?
-            if logo_rect.collidepoint(event.pos) and score >= cost:   # NEW
+            if logo_rect.collidepoint(mouse_pos) and score >= cost:   # NEW
                 score = score - cost         # NEW: pay the cost
                 ppc = ppc + 1                # NEW: each click is now worth one more point
-                cost = int(cost * 1.5)          # NEW: the next upgrade costs 50% more``
+                cost = int(cost * 1.5)          # NEW: the next upgrade costs 50% more
 
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
-    screen.fill((150, 26, 72))             # White. Colors are (Red, Green, Blue).
+    canvas.fill((0,0,0))             # Black. Colors are (Red, Green, Blue).
 
     # blit means "paste this image onto the screen at this position".
-    screen.blit(click_img, click_rect)                   # NEW
+    canvas.blit(click_img, click_rect)                   # NEW
 
     # font.render turns a string into a text image. Then we blit it onto the screen.
     # The True means "smooth the edges". (0, 0, 0) is black.
-    screen.blit(font.render(f"Score: {score}", True, (0, 0, 0)), (200, 360))   # CHANGED
-    screen.blit(font.render(f"PPC: {ppc}", True, (0, 0, 0)), (200, 410))       # NEW
-    screen.blit(font.render(f"Upgrade: {cost}", True, (0, 0, 0)), (200, 460))   # NEW
-
+    canvas.blit(font.render(f"Score: {score}", True, (255, 255, 255)), (200, 360))   # CHANGED
+    canvas.blit(font.render(f"PPC: {ppc}", True, (255, 255, 255)), (200, 410))       # NEW
+    canvas.blit(font.render(f"Upgrade: {cost}", True, (255, 255, 255)), (200, 460))   # NEW
+    if score >= cost:  # NEW
+        canvas.blit(logo_img, logo_rect)
     # The Store logo is the upgrade button.
-    screen.blit(logo_img, logo_rect)                                 # NEW
 
 
     # Tell PyGame to actually show everything we just drew this frame.
+    scaled_canvas = pygame.transform.scale(canvas, screen.get_size())
+    screen.blit(scaled_canvas, (0, 0))
     pygame.display.flip()
 
     # Wait so the loop runs at most 60 frames per second.
